@@ -1,6 +1,6 @@
 package com.gu.guardianduty
 
-import com.gu.anghammarad.models.Notification
+import com.gu.anghammarad.models.{GithubTeamSlug, Notification}
 
 import java.time.LocalDate
 import scala.concurrent.{ExecutionContext, Future}
@@ -73,6 +73,21 @@ class GuardianDutySpec extends munit.FunSuite {
     GuardianDuty.processEvent(lowSeverityEvent, deps, today, runbookUrl)
 
     assertEquals(notifications.sent.length, 0)
+  }
+
+  test("processEvent notifies central production for a critical severity finding") {
+    val criticalSeverityEvent = sampleEvent.replace("\"severity\": 8.5", "\"severity\": 9.2")
+    val notifications = RecordingNotifications()
+    val deps =
+      Services(notifications = notifications, logger = new NoOpLogger)
+
+    GuardianDuty.processEvent(criticalSeverityEvent, deps, today, runbookUrl)
+
+    assertEquals(notifications.sent.length, 4)
+
+    val cpNotification = notifications.sent.find(_.target.contains(GithubTeamSlug("central-production")))
+
+    assert(cpNotification.nonEmpty)
   }
 
   test(
