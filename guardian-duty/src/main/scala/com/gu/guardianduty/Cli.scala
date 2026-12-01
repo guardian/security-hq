@@ -1,6 +1,7 @@
 package com.gu.guardianduty
 
 import java.time.LocalDate
+import scala.concurrent.ExecutionContext
 import scala.io.Source
 
 /** CLI entry point for local testing. Reads event JSON from stdin or a file argument.
@@ -10,6 +11,8 @@ import scala.io.Source
   * $ sbt "run src/test/resources/test-events/sample-guardduty-event.json"
   */
 @main def run(args: String*): Unit = {
+  given ExecutionContext = ExecutionContext.global
+
   val rawJson = args.headOption match {
     case Some(filePath) =>
       val src = Source.fromFile(filePath)
