@@ -3,9 +3,10 @@ package com.gu.guardianduty
 import com.gu.anghammarad.models.Notification
 
 import java.time.LocalDate
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 class GuardianDutySpec extends munit.FunSuite {
+  private given ExecutionContext = ExecutionContext.global
 
   class RecordingNotifications extends Notifications {
     var sent: List[Notification] = Nil
@@ -50,7 +51,7 @@ class GuardianDutySpec extends munit.FunSuite {
 
     GuardianDuty.processEvent(sampleEvent, deps, today, runbookUrl)
 
-    assertEquals(notifications.sent.length, 1)
+    assertEquals(notifications.sent.length, 3)
     assert(notifications.sent.head.subject.contains("[HIGH]"))
     assertEquals(
       notifications.sent.head.actions.find(_.cta == "Open runbook").map(_.url),
@@ -88,7 +89,7 @@ class GuardianDutySpec extends munit.FunSuite {
 
     GuardianDuty.processEvent(realEvent, deps, today, runbookUrl)
 
-    assertEquals(notifications.sent.length, 1)
+    assertEquals(notifications.sent.length, 3)
     assertEquals(
       notifications.sent.head.subject,
       "[HIGH] GuardDuty: Exfiltration:S3/AnomalousBehavior"

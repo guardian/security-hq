@@ -4,7 +4,7 @@ import com.gu.anghammarad.models.*
 import io.circe.parser.*
 
 import java.time.LocalDate
-import scala.concurrent.Await
+import scala.concurrent.{Await, ExecutionContext, Future}
 import scala.concurrent.duration.*
 
 object GuardianDuty {
@@ -12,6 +12,12 @@ object GuardianDuty {
   /** Severity threshold — only notify for HIGH (7.0–8.9) and CRITICAL (9.0–10.0).
     */
   private val minimumSeverity: Double = 7.0
+
+  private def notificationTargets(finding: GuardDutyFinding) = List(
+    GithubTeamSlug("devx-security"),
+    GithubTeamSlug("infosec"),
+    AwsAccount(finding.accountId)
+  )
 
   /** Core processing function. Parses the raw EventBridge JSON, filters by severity, and sends a notification via the
     * provided notification service.
@@ -28,7 +34,7 @@ object GuardianDuty {
       services: Services,
       today: LocalDate,
       runbookUrl: String
-  ): Unit = {
+  )(using ExecutionContext): Unit = {
     services.logger.log("Processing GuardDuty finding")
     val finding = decode[GuardDutyEventBridgeEvent](rawJson) match {
       case Left(err) =>
@@ -41,12 +47,11 @@ object GuardianDuty {
     )
 
     if (finding.severity >= minimumSeverity) {
-      val notification = findingAsNotification(finding, today, runbookUrl)
-      val notificationId = Await.result(
-        services.notifications.notify(notification),
-        30.seconds
-      )
-      services.logger.log(s"Notification sent: $notificationId")
+      val notifications =
+        notificationTargets(finding).map(target => findingAsNotification(finding, target, today, runbookUrl))
+      val notificationSends = Future.sequence(notifications.map(services.notifications.notify))
+      val notificationIds = Await.result(notificationSends, 30.seconds)
+      services.logger.log(s"Notifications sent: $notificationIds")
     } else {
       services.logger.log(
         s"Finding ${finding.title} with severity ${finding.severity} below threshold $minimumSeverity, skipping notification."
@@ -63,6 +68,7 @@ object GuardianDuty {
 
   private def findingAsNotification(
       finding: GuardDutyFinding,
+      target: Target,
       today: LocalDate,
       runbookUrl: String
   ): Notification = {
@@ -93,11 +99,7 @@ object GuardianDuty {
       subject = subject,
       message = message,
       actions = actions,
-      target = List(
-        GithubTeamSlug("devx-security"),
-        GithubTeamSlug("infosec"),
-        AwsAccount(finding.accountId)
-      ),
+      target = List(target),
       channel = Preferred(HangoutsChat),
       sourceSystem = "guardian-duty",
       // Include date string in thread key to make updates on following days
