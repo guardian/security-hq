@@ -34,7 +34,7 @@ class ConsoleNotifications extends Notifications {
     println(s"-------------------------------------------------------------")
     notification.actions.foreach(a => println(s"=> ${a.cta}: ${a.url}"))
     println(s"-------------------------------------------------------------")
-    Future.successful("log-message-id")
+    Future.successful(notification.target.mkString)
   }
 }
 
