@@ -12,6 +12,7 @@ object GuardianDuty {
   /** Severity threshold — only notify for HIGH (7.0–8.9) and CRITICAL (9.0–10.0).
     */
   private val minimumSeverity: Double = 7.0
+  private val criticalSeverity: Double = 9.0
 
   private def notificationTargets(finding: GuardDutyFinding) = List(
     GithubTeamSlug("devx-security"),
@@ -47,8 +48,13 @@ object GuardianDuty {
     )
 
     if (finding.severity >= minimumSeverity) {
-      val notifications =
+      val standardNotifications =
         notificationTargets(finding).map(target => findingAsNotification(finding, target, today, runbookUrl))
+      val centralProdNotification =
+        if (finding.severity >= criticalSeverity) Some(findingAsCentralProdNotification(finding, runbookUrl)) else None
+
+      val notifications = standardNotifications ++ centralProdNotification
+
       val notificationSends = Future.sequence(notifications.map(services.notifications.notify))
       val notificationIds = Await.result(notificationSends, 30.seconds)
       services.logger.log(s"Notifications sent: $notificationIds")
@@ -66,18 +72,7 @@ object GuardianDuty {
     else "LOW"
   }
 
-  private def findingAsNotification(
-      finding: GuardDutyFinding,
-      target: Target,
-      today: LocalDate,
-      runbookUrl: String
-  ): Notification = {
-    val severityLabel = calculateSeverityLabel(finding.severity)
-    val rawSubject = s"[$severityLabel] GuardDuty: ${finding.`type`}"
-    val subject =
-      // SNS enforces a 100-character limit on the Subject field
-      if (rawSubject.length > 100) rawSubject.take(97) + "..."
-      else rawSubject
+  private def buildFindingMessage(finding: GuardDutyFinding, severityLabel: String): String = {
     val optionalTitle = {
       // for some finding types the title and description are identical
       if (finding.title != finding.description) s"${finding.title}\n\n"
@@ -90,15 +85,32 @@ object GuardianDuty {
          |
          |${finding.description}""".stripMargin
 
-    val actions: List[Action] = List(
+    message
+  }
+
+  private def actions(finding: GuardDutyFinding, runbookUrl: String): List[Action] =
+    List(
       Action("View in GuardDuty console", finding.consoleUrl),
       Action("Open runbook", runbookUrl)
     )
 
+  private def findingAsNotification(
+      finding: GuardDutyFinding,
+      target: Target,
+      today: LocalDate,
+      runbookUrl: String
+  ): Notification = {
+    val severityLabel = calculateSeverityLabel(finding.severity)
+    val rawSubject = s"[$severityLabel] GuardDuty: ${finding.`type`}"
+    val subject =
+      // SNS enforces a 100-character limit on the Subject field
+      if (rawSubject.length > 100) rawSubject.take(97) + "..."
+      else rawSubject
+
     Notification(
       subject = subject,
-      message = message,
-      actions = actions,
+      message = buildFindingMessage(finding, severityLabel),
+      actions = actions(finding, runbookUrl),
       target = List(target),
       channel = Preferred(HangoutsChat),
       sourceSystem = "guardian-duty",
@@ -106,6 +118,44 @@ object GuardianDuty {
       // appear in new threads, avoiding them remaining lost and unseen in old
       // messages
       threadKey = Some(s"${finding.id}-$today")
+    )
+  }
+
+  private def findingAsCentralProdNotification(
+      finding: GuardDutyFinding,
+      runbookUrl: String
+  ): Notification = {
+    val severityLabel = calculateSeverityLabel(finding.severity)
+    val rawSubject = s"Central production: please action urgently - GuardDuty alert: ${finding.`type`}"
+    val subject =
+      // SNS enforces a 100-character limit on the Subject field
+      if (rawSubject.length > 100) rawSubject.take(97) + "..."
+      else rawSubject
+
+    val message =
+      s"""Dear Central Production,
+         |
+         |A critical severity security incident has been detected by AWS GuardDuty. A notification has also been sent
+         |to the team which owns this service, but if you've received this outside of usual developer working hours then
+         |please call the 24/7 contacts and let them know that we've received a critical AWS GuardDuty alert to be
+         |investigated immediately. Please also forward them this notification.
+         |
+         |Thank you!
+         |
+         |DevX Security
+         |
+         |---
+         |
+         |${buildFindingMessage(finding, severityLabel)}
+         |""".stripMargin
+
+    Notification(
+      subject = subject,
+      message = message,
+      actions = actions(finding, runbookUrl),
+      target = List(GithubTeamSlug("central-production")),
+      channel = Preferred(Email),
+      sourceSystem = "guardian-duty"
     )
   }
 }
