@@ -16,7 +16,7 @@ ThisBuild / scalacOptions ++= Seq(
 resolvers += DefaultMavenRepository
 
 val awsLambdaVersion = "1.4.0"
-val awsSdkVersion = "2.55.16"
+val awsSdkVersion = "2.59.13"
 
 /*
  * To test whether any of these entries are redundant:
