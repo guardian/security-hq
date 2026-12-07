@@ -25,7 +25,7 @@ val awsSdkVersion = "2.55.16"
  * 3. If no earlier version appears in the dependency list, the entry can be removed.
  */
 val safeTransitiveDependencies = {
-  val jacksonV2Version = "2.22.3"
+  val jacksonV2Version = "2.22.4"
   val jacksonV3Version = "3.2.3"
   Seq(
     "com.fasterxml.jackson.core" % "jackson-core" % jacksonV2Version,
