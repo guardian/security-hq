@@ -126,7 +126,7 @@ object GuardianDuty {
       runbookUrl: String
   ): Notification = {
     val severityLabel = calculateSeverityLabel(finding.severity)
-    val rawSubject = s"[$severityLabel] GuardDuty: ${finding.`type`}"
+    val rawSubject = s"Central production: please action urgently - GuardDuty alert: ${finding.`type`}"
     val subject =
       // SNS enforces a 100-character limit on the Subject field
       if (rawSubject.length > 100) rawSubject.take(97) + "..."
@@ -137,8 +137,8 @@ object GuardianDuty {
          |
          |A critical severity security incident has been detected by AWS GuardDuty. A notification has also been sent
          |to the team which owns this service, but if you've received this outside of usual developer working hours then
-         |please call the 24/7 contacts so they can investigate. Please also forward them this notification, which
-         |includes the following details.
+         |please call the 24/7 contacts and let them know that we've received a critical AWS GuardDuty alert to be
+         |investigated immediately. Please also forward them this notification.
          |
          |Thank you!
          |
