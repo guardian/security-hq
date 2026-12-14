@@ -1,5 +1,5 @@
 java corretto-21
 node 24
-sbt 1
+sbt 2
 aqua:aws/aws-cli 2
 github:guardian/devenv 20261111-131338
