@@ -22,12 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Java
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-        with:
-          java-version: '21'
-          distribution: 'corretto'
-          cache: 'sbt'
+      - name: Set up Scala
+        uses: guardian/setup-scala@a56ffbd38d33f7a8afb995c8f43c5e0d0b9e06fa # v2.0.2
 
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0

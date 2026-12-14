@@ -27,17 +27,17 @@ checkLambdaArtifactSize() {
 
 mkdir -p dist
 
-./sbt --no-conf '; project core; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test'
+sbt '; project core; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test'
 
-./sbt --no-conf '; project iamOutdatedCredentials; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test; assembly'
-mv iam-outdated-credentials/target/scala-*/iam-outdated-credentials-assembly-*.jar "dist/iam-outdated-credentials-$BUILD_NUMBER.jar"
+sbt '; project iamOutdatedCredentials; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test; assembly'
+mv target/out/jvm/scala-*/iam-outdated-credentials/iam-outdated-credentials-assembly-*.jar "dist/iam-outdated-credentials-$BUILD_NUMBER.jar"
 checkLambdaArtifactSize "dist/iam-outdated-credentials-$BUILD_NUMBER.jar"
 
 # Build the iam-unrecognised-users lambda assembly jar
-./sbt --no-conf '; project iamUnrecognisedUsers; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test; assembly'
-mv iam-unrecognised-users/target/scala-*/iam-unrecognised-users-assembly-*.jar "dist/iam-unrecognised-users-$BUILD_NUMBER.jar"
+sbt '; project iamUnrecognisedUsers; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test; assembly'
+mv target/out/jvm/scala-*/iam-unrecognised-users/iam-unrecognised-users-assembly-*.jar "dist/iam-unrecognised-users-$BUILD_NUMBER.jar"
 checkLambdaArtifactSize "dist/iam-unrecognised-users-$BUILD_NUMBER.jar"
 
-./sbt --no-conf '; project guardianDuty; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test; assembly'
-mv guardian-duty/target/scala-*/guardian-duty-assembly-*.jar "dist/guardian-duty-$BUILD_NUMBER.jar"
+sbt '; project guardianDuty; scalafmtCheckAll; scalafmtSbtCheck; clean; compile; test; assembly'
+mv target/out/jvm/scala-*/guardian-duty/guardian-duty-assembly-*.jar "dist/guardian-duty-$BUILD_NUMBER.jar"
 checkLambdaArtifactSize "dist/guardian-duty-$BUILD_NUMBER.jar"
