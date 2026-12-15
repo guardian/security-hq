@@ -135,10 +135,11 @@ object GuardianDuty {
     val message =
       s"""Dear Central Production,
          |
-         |A critical severity security incident has been detected by AWS GuardDuty. A notification has also been sent
-         |to the team which owns this service, but if you've received this outside of usual developer working hours then
-         |please call the 24/7 contacts and let them know that we've received a critical AWS GuardDuty alert to be
-         |investigated immediately. Please also forward them this notification.
+         |A critical severity security incident has been detected by AWS GuardDuty. A notification has also been
+         |sent to the team which owns this service, but if Central Production is receiving this outside of usual
+         |developer working hours (Monday to Friday 9am-6pm GMT) then please escalate this by calling the usual
+         |24/7 contacts ASAP. Let them know that we've received a critical AWS GuardDuty alert which is to be
+         |investigated immediately. Please also forward them this notification email.
          |
          |Thank you!
          |
