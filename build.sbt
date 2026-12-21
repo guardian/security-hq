@@ -50,7 +50,7 @@ lazy val core = (project in file("core"))
     name := "security-hq-core",
     libraryDependencies ++= Seq(
       "com.github.tototoshi" %% "scala-csv" % "2.0.0",
-      "joda-time" % "joda-time" % "2.14.4",
+      "joda-time" % "joda-time" % "2.15.1",
       "com.gu" %% "anghammarad-client" % "9.0.0",
       "com.gu" %% "janus-config-tools" % "14.0.1",
       "software.amazon.awssdk" % "iam" % awsSdkVersion,
