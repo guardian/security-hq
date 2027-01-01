@@ -15,7 +15,7 @@ ThisBuild / scalacOptions ++= Seq(
 
 resolvers += DefaultMavenRepository
 
-val awsLambdaVersion = "1.4.0"
+val awsLambdaVersion = "1.4.1"
 val awsSdkVersion = "2.59.13"
 
 /*
@@ -50,7 +50,7 @@ lazy val core = (project in file("core"))
     name := "security-hq-core",
     libraryDependencies ++= Seq(
       "com.github.tototoshi" %% "scala-csv" % "2.0.0",
-      "joda-time" % "joda-time" % "2.15.1",
+      "joda-time" % "joda-time" % "2.15.2",
       "com.gu" %% "anghammarad-client" % "9.0.0",
       "com.gu" %% "janus-config-tools" % "14.0.1",
       "software.amazon.awssdk" % "iam" % awsSdkVersion,
@@ -59,7 +59,7 @@ lazy val core = (project in file("core"))
       "software.amazon.awssdk" % "s3" % awsSdkVersion,
       "software.amazon.awssdk" % "sns" % awsSdkVersion,
       "software.amazon.awssdk" % "sts" % awsSdkVersion,
-      "ch.qos.logback" % "logback-classic" % "1.6.4",
+      "ch.qos.logback" % "logback-classic" % "1.6.10",
       "net.logstash.logback" % "logstash-logback-encoder" % "9.0",
       "com.typesafe.scala-logging" %% "scala-logging" % "3.9.6",
       "org.scalatest" %% "scalatest" % "3.2.20" % Test
@@ -110,9 +110,9 @@ lazy val guardianDuty = (project in file("guardian-duty"))
     scalacOptions += "--deprecation",
     libraryDependencies ++= Seq(
       "com.amazonaws" % "aws-lambda-java-core" % awsLambdaVersion,
-      "com.amazonaws" % "aws-lambda-java-events" % "3.16.1",
+      "com.amazonaws" % "aws-lambda-java-events" % "3.17.0",
       "software.amazon.awssdk" % "aws-crt-client" % awsSdkVersion,
-      "org.scalameta" %% "munit" % "1.3.6" % Test
+      "org.scalameta" %% "munit" % "1.3.7" % Test
     ),
     assembly / mainClass := Some("com.gu.guardianduty.Lambda"),
     mergeStrategySettings
