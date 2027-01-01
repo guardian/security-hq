@@ -61,7 +61,7 @@ lazy val core = (project in file("core"))
       "software.amazon.awssdk" % "sts" % awsSdkVersion,
       "ch.qos.logback" % "logback-classic" % "1.6.4",
       "net.logstash.logback" % "logstash-logback-encoder" % "9.0",
-      "com.typesafe.scala-logging" %% "scala-logging" % "3.9.6",
+      "com.typesafe.scala-logging" %% "scala-logging" % "4.0.0",
       "org.scalatest" %% "scalatest" % "3.2.20" % Test
     ) ++ safeTransitiveDependencies,
     Test / parallelExecution := false,
